@@ -1,0 +1,56 @@
+- insert:
+    - id: nixarchy-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: nixarchy
+        transport: stdio
+        command: /run/current-system/sw/bin/bash
+        args:
+          - -c
+          - |
+            set -euo pipefail
+            best=""
+            best_version=""
+            for bin in /nix/store/*-mcp-nixarchy-*/bin/mcp-nixarchy; do
+              [ -x "$bin" ] || continue
+              name="${bin#/nix/store/}"
+              version="${name#*-mcp-nixarchy-}"
+              version="${version%%/*}"
+              if [ -z "$best" ] || [ "$(printf '%s\n%s\n' "$best_version" "$version" | sort -V | tail -n1)" = "$version" ]; then
+                best="$bin"
+                best_version="$version"
+              fi
+            done
+            if [ -z "$best" ]; then
+              echo "mcp-nixarchy: no /nix/store/*-mcp-nixarchy-*/bin/mcp-nixarchy found" >&2
+              exit 1
+            fi
+            exec "$best"
+        failOnStartupError: false
+        startupTimeoutMs: 30000
+    - id: nixarchy-vm-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: nixarchy-vm
+        transport: stdio
+        command: /run/current-system/sw/bin/bash
+        args:
+          - -c
+          - |
+            set -euo pipefail
+            umask 077
+            state="${XDG_STATE_HOME:-$HOME/.local/state}"
+            owner_file="$state/nixarchy/vm-mcp/owners/dsh"
+            if [ ! -e "$owner_file" ]; then
+              mkdir -p "$state/nixarchy/vm-mcp/owners"
+              tmp="$(mktemp "$state/nixarchy/vm-mcp/owners/.dsh.XXXXXX")"
+              trap 'rm -f "$tmp"' EXIT
+              od -An -tx1 -N32 /dev/urandom | tr -d ' \n' > "$tmp"
+              chmod 600 "$tmp"
+              mv -n "$tmp" "$owner_file"
+              rm -f "$tmp"
+              trap - EXIT
+            fi
+            exec /run/current-system/sw/bin/nixarchy-vm mcp --owner-file "$owner_file"
+        failOnStartupError: false
+        startupTimeoutMs: 30000

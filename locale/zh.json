@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Nixarchy MCP",
+    "description": "接入 Nixarchy 的 Nix 查询服务器和一次性 VM 沙箱服务器，提供 mcp__nixarchy__* 与 mcp__nixarchy-vm__* 工具，便于 NixOS 与系统调试。"
+  }
+}

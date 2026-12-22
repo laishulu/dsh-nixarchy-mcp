@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Nixarchy MCP",
+    "description": "Connects the Nixarchy Nix query server and the Nixarchy VM sandbox server as MCP tools, for NixOS and disposable VM debugging."
+  }
+}
