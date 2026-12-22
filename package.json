@@ -1,7 +1,6 @@
 {
   "name": "dsh-nixarchy-mcp",
   "version": "1.0.1",
-  "private": true,
   "type": "module",
   "exports": {
     "./locale/*.json": "./locale/*.json",
